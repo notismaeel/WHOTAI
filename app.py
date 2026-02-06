@@ -14,7 +14,15 @@ TOKENS_PATH = PROJECT_ROOT / "objects" / "whottokens"
 @st.cache_resource
 def load_model() -> PostTrainedWhotAI:
     """Load the trained WHOT model and token dictionary once."""
-    return PostTrainedWhotAI(str(MODEL_PATH), str(TOKENS_PATH))
+    try:
+        st.write(f"Loading model from: {MODEL_PATH}")
+        st.write(f"Loading tokens from: {TOKENS_PATH}")
+        return PostTrainedWhotAI(str(MODEL_PATH), str(TOKENS_PATH))
+    except Exception as e:
+        st.error(f"Failed to load model: {e}")
+        st.write(f"Model path exists: {MODEL_PATH.exists()}")
+        st.write(f"Tokens path exists: {TOKENS_PATH.exists()}")
+        raise
 
 
 SHAPES = ["circle", "triangle", "cross", "square", "star", "whot"]
@@ -59,7 +67,11 @@ def main():
         "The trained WHOT AI model will suggest the best card to play next."
     )
 
-    model = load_model()
+    try:
+        model = load_model()
+    except Exception as e:
+        st.error("Could not load the model. Please check the deployment logs.")
+        return
 
     st.subheader("Your hand (4 cards)")
     c1 = select_card("card1", "Card 1")
