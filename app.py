@@ -3,7 +3,13 @@ from pathlib import Path
 
 # Import Node so that when Streamlit runs this script as __main__,
 # pickle can resolve __main__.Node inside the saved model.
-from src.whotmodel import PostTrainedWhotAI, Node
+from src.whotmodel import PostTrainedWhotAI, Node, DecisionTree, RandomForest
+
+# Register classes on __main__ for pickle compatibility
+import __main__
+__main__.Node = Node
+__main__.DecisionTree = DecisionTree
+__main__.RandomForest = RandomForest
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -15,13 +21,23 @@ TOKENS_PATH = PROJECT_ROOT / "objects" / "whottokens"
 def load_model() -> PostTrainedWhotAI:
     """Load the trained WHOT model and token dictionary once."""
     try:
-        st.write(f"Loading model from: {MODEL_PATH}")
-        st.write(f"Loading tokens from: {TOKENS_PATH}")
-        return PostTrainedWhotAI(str(MODEL_PATH), str(TOKENS_PATH))
+        model_path_str = str(MODEL_PATH)
+        tokens_path_str = str(TOKENS_PATH)
+        
+        # Debug information
+        import os
+        st.write("Debug Info:")
+        st.write(f"Current directory: {os.getcwd()}")
+        st.write(f"MODEL_PATH: {model_path_str}")
+        st.write(f"TOKENS_PATH: {tokens_path_str}")
+        st.write(f"Model exists: {MODEL_PATH.exists()}")
+        st.write(f"Tokens exist: {TOKENS_PATH.exists()}")
+        
+        return PostTrainedWhotAI(model_path_str, tokens_path_str)
     except Exception as e:
         st.error(f"Failed to load model: {e}")
-        st.write(f"Model path exists: {MODEL_PATH.exists()}")
-        st.write(f"Tokens path exists: {TOKENS_PATH.exists()}")
+        import traceback
+        st.error(traceback.format_exc())
         raise
 
 
