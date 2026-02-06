@@ -1,4 +1,4 @@
-from src.whotmodel import PostTrainedWhotAI
+from src.whotmodel import PostTrainedWhotAI, Node
 
 
 model = PostTrainedWhotAI('whotmodel','whottokens')
